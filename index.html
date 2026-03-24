@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Gxoker UBT Set-33</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Montserrat:wght@500;700&family=Pyidaungsu:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #facc15; /* Yellow */
+            --secondary: #eab308; 
+            --neon-glow: 0 0 20px rgba(250, 204, 21, 0.6);
+            --danger: #ff4d4d; 
+            --dark-bg: #0a0a0a;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Montserrat', 'Pyidaungsu', sans-serif; }
+        body { margin: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; color: #fff; background: var(--dark-bg); }
+
+        /* 🟡 Login Screen - Neon Glow Style */
+        #login-screen { position: fixed; inset: 0; z-index: 5000; display: flex; align-items: center; justify-content: center; padding: 15px; background: radial-gradient(circle at center, #2e2600, #0a0a0a); }
+        .glass-card { 
+            background: rgba(20, 20, 20, 0.95); 
+            border: 2px solid var(--primary); 
+            border-radius: 24px; 
+            width: 100%; 
+            max-width: 380px; 
+            overflow: hidden; 
+            box-shadow: var(--neon-glow);
+        }
+        .login-header { 
+            background: #000; 
+            padding: 25px; 
+            text-align: center; 
+            font-family: 'Orbitron'; 
+            font-weight: 700; 
+            color: var(--primary); 
+            text-shadow: 0 0 10px var(--primary);
+            border-bottom: 1px solid var(--primary);
+        }
+        input[type="text"] { 
+            width: 100%; padding: 16px; border-radius: 12px; border: 1px solid #444; 
+            background: rgba(255,255,255,0.05); color: #fff; font-size: 16px; margin-top: 15px; outline: none; 
+        }
+        input[type="text"]:focus { border-color: var(--primary); box-shadow: 0 0 10px var(--primary); }
+        .start-btn { 
+            width: 100%; padding: 20px; border: none; 
+            background: var(--primary); color: #000; 
+            font-weight: 900; cursor: pointer; font-size: 18px; 
+            text-transform: uppercase; margin-top: 25px;
+            transition: 0.3s;
+        }
+        .start-btn:hover { background: #fff; box-shadow: 0 0 20px #fff; }
+
+        /* 🔵 Exam Screen */
+        #exam-screen { display: none; flex-direction: column; height: 100dvh; background: #f8fafc; color: #1e293b; }
+        .ubt-header { display: flex; background: #000; color: #fff; height: 55px; border-bottom: 3px solid var(--primary); }
+        .h-box { flex: 1; border-right: 1px solid #333; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 11px; font-family: 'Orbitron'; }
+
+        .main-view { display: flex; flex: 1; overflow: hidden; padding: 12px; gap: 12px; }
+        .q-pane { flex: 1.2; border-radius: 20px; overflow: hidden; border: 2px solid #e2e8f0; background: #fff; }
+        .q-content-inner { padding: 25px; height: 100%; overflow-y: auto; }
+        .q-text { font-size: 16px; line-height: 1.8; font-weight: 700; color: #0f172a; white-space: pre-line; }
+        
+        /* Underline Style */
+        .u-line { text-decoration: underline; text-decoration-color: var(--danger); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+        .a-pane { flex: 1; background: #fff; border-radius: 20px; padding: 18px; overflow-y: auto; border: 2px solid #e2e8f0; }
+        .ans-item { display: flex; align-items: center; padding: 16px; border-radius: 12px; cursor: pointer; margin-bottom: 10px; font-size: 14.5px; background: #f1f5f9; border: 1px solid #e2e8f0; color: #334155; font-weight: 600; }
+        .ans-item.selected { background: #1e293b; color: var(--primary); border-color: var(--primary); }
+        .ans-num { width: 24px; height: 24px; border: 2px solid currentColor; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px; font-size: 12px; flex-shrink: 0; }
+
+        .ubt-footer { display: flex; height: 70px; background: #000; padding: 12px; gap: 12px; }
+        .f-btn { flex: 1; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 800; font-size: 12px; border-radius: 12px; background: #222; border: 1px solid #444; }
+        .f-btn:active { background: var(--primary); color: #000; }
+
+        /* Result Section */
+        #result-screen { position: fixed; inset: 0; z-index: 6000; background: #000; display: none; flex-direction: column; align-items: center; padding: 20px; overflow-y: auto; }
+        .review-item { background: #fff; color: #000; border-radius: 15px; padding: 20px; margin-bottom: 15px; border-left: 10px solid #ddd; width: 100%; max-width: 600px; }
+        .rev-correct { border-left-color: #22c55e; }
+        .rev-wrong { border-left-color: var(--danger); }
+        .opt-correct { background: #dcfce7; font-weight: 700; border: 1px solid #22c55e; }
+        .opt-user-wrong { background: #fee2e2; border: 1px solid #ef4444; }
+
+        @media (max-width: 768px) { .main-view { flex-direction: column; } .q-pane { flex: none; height: 45%; } }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="glass-card">
+            <div class="login-header">GXOKER UBT SET-33</div>
+            <div style="padding: 30px;">
+                <label style="font-size:11px; color:var(--primary); font-weight: 800; letter-spacing: 1px;">CANDIDATE NAME</label>
+                <input type="text" id="c-name" placeholder="Enter Full Name">
+                <button class="start-btn" id="start-btn">START EXAM</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="exam-screen">
+        <div class="ubt-header">
+            <div class="h-box" id="d-name">CANDIDATE</div>
+            <div class="h-box" id="timer-val" style="color:var(--primary); font-size: 15px;">20:00</div>
+            <div class="h-box">REMAIN: <span id="rem-count" style="color:var(--primary); margin-left:5px;">20</span></div>
+        </div>
+        <div class="main-view">
+            <div class="q-pane">
+                <div class="q-content-inner" id="q-content"></div>
+            </div>
+            <div class="a-pane" id="ans-list"></div>
+        </div>
+        <div class="ubt-footer">
+            <div class="f-btn" onclick="step(-1)">PREV</div>
+            <div class="f-btn" onclick="step(1)">NEXT</div>
+            <div class="f-btn" id="sub-btn" style="background:var(--danger); border:none; color:#fff;">SUBMIT</div>
+        </div>
+    </div>
+
+    <div id="result-screen">
+        <div style="text-align:center; padding: 40px;">
+            <h1 id="res-score" style="font-size:80px; color:var(--primary); margin:0;">0</h1>
+            <p style="color:#aaa; font-weight:800; letter-spacing:2px;">TOTAL SCORE</p>
+            <button style="padding:15px 40px; border-radius:50px; background:var(--primary); border:none; font-weight:bold; cursor:pointer;" onclick="location.reload()">RETAKE TEST</button>
+        </div>
+        <div id="review-list" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
+    </div>
+
+<script>
+    const questions = [
+        { q: "[1] 다음 설명에 알맞은 표지를 고르십시오.\n호텔 객실이나 식당 주방에서 음식을 만들 때 사용하는 고기, 채소, 생선 등의 재료를 통틀어 이르는 말입니다. 신선도가 중요하므로 냉장이나 냉동 보관을 해야 합니다.", a: ["소스", "식재료", "주방용품", "밀폐용기"], c: 1 },
+        { q: "[2] 다음 설명에 알맞은 표지를 고르십시오.\n공장이나 작업장에서 높은 곳에 올라가 작업을 할 때, 작업자가 아래로 떨어지는 사고를 막기 위해 발을 딛고 서 있을 수 있도록 튼튼하게 만든 임시 바닥입니다.", a: ["안전대", "비상구", "작업 발판", "방호덮개"], c: 2 },
+        { q: "[3] 다음 설명에 알맞은 어휘를 고르십시오.\n기계나 장비를 점검하거나 수리할 때, 다른 사람이 갑자기 스위치를 켜서 사고가 나는 것을 방지하기 위해 전원을 차단하고 열쇠로 잠그는 장치입니다.", a: ["스위치 잠금장치", "화재 경보기", "가산점", "구급 가방"], c: 0 },
+        { q: "[4] 다음 설명에 알맞은 어휘를 고르십시오.\n화재가 발생했을 때 연기를 밖으로 내보내거나 신선한 공기를 안으로 들여보내기 위해 사용하는 기계 장치입니다. 밀폐된 공간에서 작업할 때 반드시 켜야 합니다.", a: ["소화기", "환기 장치", "방화문", "안전 난간"], c: 1 },
+        { q: "[5] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.\n작업장에 도착_______ 바로 보호구를 착용하고 장비를 점검해야 합니다.", a: ["하자마자", "하도록", "할 뻔해서", "한 지"], c: 0 },
+        { q: "[6] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.\n바닥이 너무 미끄러워서 작업 중에 ______주의해야 합니다.", a: ["넘어지는 대로", "넘어질 뻔했으니까", "넘어지지 않도록", "넘어진 줄 알아서"], c: 2 },
+        { q: "[7] 다음 중 밑줄 친 부분이 문법적으로 옳은 것을 고르십시오.\n① 한국에 <span class='u-line'>온 지</span> 벌써 1년이 되었습니다.\n② 반장님이 <span class='u-line'>시킨 테니까</span> 일을 시작하세요.\n③ 어제 <span class='u-line'>청소하는 대로</span> 깨끗해졌어요.\n④ 아침을 <span class='u-line'>먹을 뻔해서</span> 배가 불러요.", a: ["1번", "2번", "3번", "4번"], c: 0 },
+        { q: "[8] 다음 질문에 답하십시오.\n감전 사고를 예방하기 위해 가장 먼저 해야 할 행동은 무엇입니까?", a: ["인공호흡을 한다.", "전원을 차단한다.", "현장을 정리한다.", "물을 뿌린다."], c: 1 },
+        { q: "[9] 다음 단어와 관계가 깊은 것을 고르십시오.\n[ 보안경, 용접면, 방진 마스크, 귀마개 ]", a: ["위생 관리", "개인 보호구", "소방 장비", "근로 계약"], c: 1 },
+        { q: "[10] 다음 단어의 비슷한 말은 무엇입니까?\n[ 준수하다 ]", a: ["위반하다", "지키다", "변경하다", "신청하다"], c: 1 },
+        { q: "[11] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.\n한국의 여름이 이렇게 ______ 몰랐어요. 생각보다 훨씬 덥네요.", a: ["더운 줄", "덥게 되어", "더운 대로", "더울 테니까"], c: 0 },
+        { q: "[12] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.\n성실근로자로 인정받으면 다시 한국에 들어와서 ______.", a: ["일할 뻔했습니다", "일하게 되었습니다", "일하는 줄 알았습니다", "일하도록 했습니다"], c: 1 },
+        { q: "[13] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.\n반장님이 _______ 보호구를 정확하게 착용했는지 확인해 보세요.", a: ["말씀하신 대로", "말씀하실 줄", "말씀하시자마자", "말씀하시도록"], c: 0 },
+        { q: "[14] 빈칸에 들어갈 가장 알맞은 것을 고르십시오.\n제가 기계를 _______ 마두 씨는 주변을 정리해 주세요.", a: ["정비한 지", "정비할 테니까", "정비하는 줄", "정비할 뻔해서"], c: 1 },
+        { q: "[15] 다음 글을 읽고 무엇에 대한 글인지 고르십시오.\n사고가 발생하면 현장을 그대로 두어야 합니다. 그래야 나중에 사고가 왜 일어났는지 정확하게 원인을 조사할 수 있기 때문입니다.", a: ["현장 보존", "긴급 대피", "초기 진화", "안전 교육"], c: 0 },
+        { q: "[16] 다음 글을 읽고 내용과 같은 것을 고르십시오.\n고용허가제는 한국의 중소기업이 외국인 인력을 합법적으로 채용할 수 있는 제도입니다. 외국인 근로자는 최초 입국 후 3년간 근무가 가능합니다.", a: ["외국인 근로자는 5년 동안만 일할 수 있다.", "한국의 대기업만 외국인 근로자를 뽑는다.", "고용허가제는 합법적인 취업 제도이다.", "입국 후에는 계약을 변경할 수 없다."], c: 2 },
+        { q: "[17] 다음 글을 읽고 질문에 답하십시오.\n화재가 발생했을 때 불길이 너무 커서 소화기로 끌 수 없다면 즉시 \"불이야!\"라고 외치고 비상구를 통해 밖으로 나가야 합니다. 그 후에 119에 신고해야 합니다.", a: ["불이 나면 무조건 소화기로 꺼야 한다.", "신고를 한 후에 대피해야 한다.", "불길이 크면 대피하는 것이 우선이다.", "혼자서 불을 끄는 것이 가장 중요하다."], c: 2 },
+        { q: "[18] 다음 중 '경고 표지'의 의미가 올바른 것은 무엇입니까?", a: ["낙하물 경고: 위에서 물체가 떨어질 수 있음", "추락 경고: 바닥이 미끄러우니 조심", "감전 경고: 불이 붙을 수 있으니 조심", "독성 물질 경고: 기계에 손이 낄 수 있음"], c: 0 },
+        { q: "[19] 다음 글의 내용과 일치하지 않는 것을 고르십시오.\n외국인 근로자는 입국 전 사전 취업 교육을 받아야 합니다. 이 교육에서는 한국어와 한국 문화를 배울 뿐만 아니라 일할 때 필요한 안전 수칙과 법률에 대해서도 배웁니다.", a: ["입국 전에 교육을 받아야 한다.", "한국 문화에 대해서도 가르쳐 준다.", "교육 내용은 안전 수칙을 포함한다.", "한국어 시험 합격 시 교육은 면제다."], c: 3 },
+        { q: "[20] 다음 글의 내용과 일치하지 않는 것을 고르십시오.\n조선업이나 건설업처럼 위험 요소가 많은 업종은 안전 장비 착용이 필수입니다. 특히 용접 작업을 할 때는 용접면과 보안경을 써야 눈을 보호할 수 있습니다.", a: ["용접할 때는 용접면이 필요하다.", "보안경은 눈을 보호하기 위해 쓴다.", "소음이 없는 곳에서도 귀마개를 써야 한다.", "업종에 따라 안전 장비가 다르다."], c: 2 }
+    ];
+
+    let idx = 0, userAns = Array(20).fill(null), clock = 1200, timerId;
+
+    document.getElementById('start-btn').onclick = () => {
+        const n = document.getElementById('c-name').value;
+        if(!n.trim()) return alert("နာမည်ထည့်ပါ!");
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('exam-screen').style.display = 'flex';
+        document.getElementById('d-name').innerText = n.toUpperCase();
+        render();
+        timerId = setInterval(() => {
+            clock--;
+            let m = Math.floor(clock/60), s = clock%60;
+            document.getElementById('timer-val').innerText = `${m}:${s<10?'0':''}${s}`;
+            if(clock <= 0) finish();
+        }, 1000);
+    };
+
+    function render() {
+        const q = questions[idx];
+        document.getElementById('q-content').innerHTML = `
+            <div style="color:var(--secondary); font-size:10px; font-weight:800; margin-bottom:10px;">QUESTION ${idx+1} / 20</div>
+            <div class="q-text">${q.q}</div>`;
+        document.getElementById('ans-list').innerHTML = q.a.map((opt, i) => `
+            <div class="ans-item ${userAns[idx] === i ? 'selected' : ''}" onclick="pick(${i})">
+                <div class="ans-num">${i+1}</div><div>${opt}</div>
+            </div>`).join('');
+        document.getElementById('rem-count').innerText = 20 - userAns.filter(a => a !== null).length;
+    }
+
+    function pick(i) { userAns[idx] = i; render(); }
+    function step(d) { if(idx+d >= 0 && idx+d < 20) { idx += d; render(); } }
+
+    function finish() {
+        if(!confirm("Submit answers?")) return;
+        clearInterval(timerId);
+        let score = userAns.filter((ans, i) => ans === questions[i].c).length * 5;
+        document.getElementById('exam-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'flex';
+        document.getElementById('res-score').innerText = score;
+
+        document.getElementById('review-list').innerHTML = questions.map((q, i) => `
+            <div class="review-item ${userAns[i] === q.c ? 'rev-correct' : 'rev-wrong'}">
+                <div style="font-weight:800; margin-bottom:8px; border-bottom:1px solid #eee; padding-bottom:5px;">Q${i+1}. ${userAns[i] === q.c ? 'CORRECT' : 'WRONG'}</div>
+                <div class="q-text" style="font-size:13px; margin-bottom:12px;">${q.q}</div>
+                ${q.a.map((opt, oIdx) => `<div class="rev-opt ${oIdx === q.c ? 'opt-correct' : (oIdx === userAns[i] ? 'opt-user-wrong' : '')}">${oIdx+1}. ${opt}</div>`).join('')}
+            </div>`).join('');
+    }
+    document.getElementById('sub-btn').onclick = finish;
+</script>
+</body>
+  </html>
+
